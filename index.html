@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Fluy • Controle Financeiro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --verde:#1DB954;
+  --amarelo:#FFD84D;
+  --bg:#f4f6f8;
+  --card:#ffffff;
+  --texto:#1f2937;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--texto);
+}
+
+.hidden{display:none}
+
+header{
+  background:linear-gradient(135deg,var(--verde),var(--amarelo));
+  padding:22px;
+  text-align:center;
+  color:#fff;
+  animation:fadeDown .6s ease;
+}
+
+header h1{
+  margin:0;
+  font-size:30px;
+  letter-spacing:1px;
+}
+
+header p{
+  margin:4px 0 0;
+  font-size:13px;
+  opacity:.9;
+}
+
+@keyframes fadeDown{
+  from{opacity:0;transform:translateY(-15px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.container{
+  padding:16px;
+  max-width:420px;
+  margin:auto;
+  animation:fadeUp .4s ease;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 8px 24px rgba(0,0,0,.06);
+}
+
+.card h3,h4{
+  margin:0 0 10px;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  border-radius:12px;
+  border:1px solid #e5e7eb;
+  font-size:14px;
+}
+
+button{
+  width:100%;
+  padding:13px;
+  border:none;
+  border-radius:14px;
+  background:var(--verde);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.25s;
+}
+
+button:hover{transform:translateY(-1px);opacity:.95}
+button:active{transform:scale(.98)}
+
+.btn-outline{
+  background:#fff;
+  color:var(--verde);
+  border:2px solid var(--verde);
+}
+
+.logout{background:#ef4444}
+
+.list{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px;
+  border-radius:12px;
+  background:#f9fafb;
+  margin-top:8px;
+  font-size:14px;
+}
+
+.badge{
+  background:var(--amarelo);
+  padding:4px 10px;
+  border-radius:999px;
+  font-weight:600;
+}
+
+.section-title{
+  font-weight:700;
+  margin-bottom:8px;
+}
+
+.fade{
+  animation:fadeUp .3s ease;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚡ FLUY</h1>
+  <p>Seu dinheiro em movimento</p>
+</header>
+
+<!-- LOGIN -->
+<div id="login" class="container">
+  <div class="card fade">
+    <h3>Entrar</h3>
+    <input id="loginUser" placeholder="Usuário">
+    <input id="loginPass" type="password" placeholder="Senha">
+    <button onclick="login()">Entrar</button>
+    <button class="btn-outline" onclick="goRegister()">Criar conta</button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="register" class="container hidden">
+  <div class="card fade">
+    <h3>Criar conta</h3>
+    <input id="regUser" placeholder="Usuário">
+    <input id="regPass" type="password" placeholder="Senha">
+    <button onclick="register()">Cadastrar</button>
+    <button class="btn-outline" onclick="goLogin()">Voltar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="container hidden">
+
+  <div class="card">
+    <div class="section-title">Mês de análise</div>
+    <input type="month" id="month" onchange="render()">
+  </div>
+
+  <div class="card">
+    <div class="section-title">Saldo disponível</div>
+    <h2>R$ <span id="saldo">0</span></h2>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Limite de gastos</div>
+    <input type="number" id="limite" placeholder="Ex: 2500" onchange="saveLimit()">
+    <p>Uso do limite: <strong id="uso">0%</strong></p>
+  </div>
+
+  <div class="card">
+    <h4>Adicionar Receita</h4>
+    <input type="number" id="rValor" placeholder="Valor">
+    <select id="rCat">
+      <option>Salário</option>
+      <option>Renda Extra</option>
+      <option>Freelas</option>
+    </select>
+    <button onclick="add('receita')">Adicionar Receita</button>
+  </div>
+
+  <div class="card">
+    <h4>Adicionar Despesa</h4>
+    <input type="number" id="dValor" placeholder="Valor">
+    <select id="dCat">
+      <option>Moradia</option>
+      <option>Alimentação</option>
+      <option>Transporte</option>
+      <option>Lazer</option>
+      <option>Outros</option>
+    </select>
+    <button onclick="add('despesa')">Adicionar Despesa</button>
+  </div>
+
+  <div class="card">
+    <h4>Lançamentos</h4>
+    <div id="lista"></div>
+  </div>
+
+  <div class="card">
+    <h4>Gastos por categoria</h4>
+    <div id="cats"></div>
+  </div>
+
+  <button class="logout" onclick="logout()">Sair da conta</button>
+
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem('users')) || {};
+let loggedUser = localStorage.getItem('loggedUser');
+
+const loginDiv = login, registerDiv = register, appDiv = app;
+
+function goRegister(){loginDiv.classList.add('hidden');registerDiv.classList.remove('hidden')}
+function goLogin(){registerDiv.classList.add('hidden');loginDiv.classList.remove('hidden')}
+
+function register(){
+  const u = regUser.value.trim(), p = regPass.value.trim();
+  if(!u||!p) return alert('Preencha tudo');
+  if(users[u]) return alert('Usuário já existe');
+  users[u]={pass:p,data:[],limite:0};
+  localStorage.setItem('users',JSON.stringify(users));
+  alert('Conta criada!');
+  goLogin();
+}
+
+function login(){
+  const u=loginUser.value.trim(), p=loginPass.value.trim();
+  if(!users[u]||users[u].pass!==p) return alert('Dados inválidos');
+  loggedUser=u;
+  localStorage.setItem('loggedUser',u);
+  startApp();
+}
+
+function logout(){
+  localStorage.removeItem('loggedUser');
+  location.reload();
+}
+
+function startApp(){
+  loginDiv.classList.add('hidden');
+  registerDiv.classList.add('hidden');
+  appDiv.classList.remove('hidden');
+  month.value=new Date().toISOString().slice(0,7);
+  render();
+}
+
+function add(tipo){
+  const valor = tipo==='receita'?rValor.value:dValor.value;
+  const cat = tipo==='receita'?rCat.value:dCat.value;
+  if(!valor) return;
+  users[loggedUser].data.push({tipo,valor:+valor,cat,mes:month.value});
+  localStorage.setItem('users',JSON.stringify(users));
+  render();
+}
+
+function saveLimit(){
+  users[loggedUser].limite=+limite.value;
+  localStorage.setItem('users',JSON.stringify(users));
+  render();
+}
+
+function render(){
+  const u=users[loggedUser];
+  let saldo=0,gastos=0,catsMap={};
+  lista.innerHTML='';
+  u.data.filter(i=>i.mes===month.value).forEach(i=>{
+    saldo+=i.tipo==='receita'?i.valor:-i.valor;
+    if(i.tipo==='despesa'){
+      gastos+=i.valor;
+      catsMap[i.cat]=(catsMap[i.cat]||0)+i.valor;
+    }
+    lista.innerHTML+=`<div class="list">${i.cat}<strong>R$ ${i.valor}</strong></div>`;
+  });
+  saldo.innerText=saldo.toFixed(2);
+  limite.value=u.limite||'';
+  uso.innerText=u.limite?Math.min(100,(gastos/u.limite*100).toFixed(0))+'%':'0%';
+  cats.innerHTML='';
+  Object.keys(catsMap).forEach(c=>{
+    cats.innerHTML+=`<div class="list">${c}<span class="badge">R$ ${catsMap[c]}</span></div>`;
+  });
+}
+
+if(loggedUser&&users[loggedUser]) startApp();
+</script>
+
+</body>
+</html>
